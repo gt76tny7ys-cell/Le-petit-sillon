@@ -1,0 +1,40 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recevoir les guides pratiques | Le Petit Sillon</title><style>*{box-sizing:border-box}body{font:17px/1.6 Arial,sans-serif;color:#292929;margin:0}header,footer{background:#FCEDEF;text-align:center;padding:24px}header strong{color:#D72345;font-size:1.5rem;letter-spacing:.06em}main{max-width:750px;margin:30px auto 65px;padding:0 22px}h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.2}h1 em{color:#D72345;font-style:normal}.panel{background:#FCEDEF;border-radius:12px;padding:clamp(16px,4vw,25px)}label.field{display:block;font-weight:bold;margin:15px 0 6px}input[type=text],input[type=email]{display:block;width:100%;padding:12px;border:1px solid #9a9a9a;border-radius:5px;font:inherit;background:white}fieldset{border:0;padding:0;margin:24px 0}legend{font-weight:bold;margin-bottom:12px}.choice{display:flex;align-items:flex-start;gap:12px;background:white;padding:13px;border:1px solid #e8cdd3;border-radius:7px;margin:8px 0;cursor:pointer}.choice input{margin-top:5px;flex-shrink:0;accent-color:#A71B36;width:20px;height:20px}.small{font-size:14px}.latest{display:block;color:#A71B36;font-size:13px;font-weight:bold}a{color:#A71B36}button{background:#A71B36;color:#fff;padding:14px 20px;font:bold 17px Arial;border:0;border-radius:7px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}#captcha{margin:18px 0;min-height:65px}footer{font-size:13px}</style></head>
+<body><header><strong>LE PETIT SILLON</strong><div>Un peu d’immo, beaucoup de chez nous</div></header><main><p><a href="../../">← Retour au Petit Sillon</a></p><h1>Recevoir les <em>guides pratiques</em></h1><p>Choisissez gratuitement un ou plusieurs guides. Le dernier guide paru est présélectionné ; vous pouvez modifier votre choix.</p><p><a href="../">Voir la bibliothèque des guides</a></p><section class="panel"><h2>Vos coordonnées</h2><form id="request" method="POST">
+<label class="field" for="prenom">Prénom *</label><input id="prenom" name="prenom" type="text" autocomplete="given-name" maxlength="100" required>
+<label class="field" for="nom">Nom *</label><input id="nom" name="nom" type="text" autocomplete="family-name" maxlength="100" required>
+<label class="field" for="email">Adresse e-mail *</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+<fieldset><legend>Quels guides souhaitez-vous recevoir ? *</legend><div id="options"><p>Chargement de la bibliothèque…</p></div></fieldset>
+<label class="choice small"><input type="checkbox" name="optin" value="1"><span>Je souhaite recevoir par e-mail les prochains guides et communications du Petit Sillon. Ce choix est facultatif et indépendant de l’envoi des guides demandés.</span></label>
+<p class="small">Vos coordonnées et vos choix sont enregistrés pour traiter votre demande et vous envoyer les guides sélectionnés. Vous pouvez exercer vos droits ou retirer votre consentement en écrivant à <a href="mailto:sfauvarque@noovimo.fr">sfauvarque@noovimo.fr</a>. <a href="../../confidentialite/">Politique de confidentialité</a> (à vérifier avant mise en production).</p>
+<div class="trap" aria-hidden="true"><label>Ne pas remplir <input name="website" tabindex="-1" autocomplete="off"></label></div>
+<div id="captcha"></div><p role="status" id="status" class="small"></p><button id="submit" disabled>Recevoir mes guides gratuitement</button></form></section></main><footer>Le Petit Sillon · Steven Fauvarque, conseiller immobilier Noovimo · <a href="mailto:sfauvarque@noovimo.fr">sfauvarque@noovimo.fr</a></footer>
+<script>
+const ENDPOINT='__APPS_SCRIPT_EXEC_URL__';
+const SITEKEY='0x4AAAAAAG02AfS4QMUHfPQ-';
+const form=document.getElementById('request'), options=document.getElementById('options'), statusEl=document.getElementById('status'), submit=document.getElementById('submit');
+let catalogueReady=false, captchaReady=false, submitted=false, widgetId=null;
+function refresh(){submit.disabled=!catalogueReady||!captchaReady||submitted||!options.querySelector('input:checked')}
+window.LPS_GUIDES=function(items){
+  if(!Array.isArray(items)||!items.length){statusEl.textContent='Aucun guide disponible pour le moment.';return;}
+  options.replaceChildren();
+  items.sort((a,b)=>b.number-a.number).forEach((g,i)=>{
+    const label=document.createElement('label');label.className='choice';
+    const input=document.createElement('input');input.type='checkbox';input.name='guides';input.value=g.id;input.checked=i===0;input.addEventListener('change',refresh);
+    const text=document.createElement('span');text.textContent=g.title;
+    if(i===0){const latest=document.createElement('span');latest.className='latest';latest.textContent='Dernier guide paru';text.appendChild(latest)}
+    label.append(input,text);options.appendChild(label);
+  });
+  catalogueReady=true;statusEl.textContent='';refresh();
+};
+window.LPS_CAPTCHA=function(){
+  widgetId=turnstile.render('#captcha',{sitekey:SITEKEY,action:'guide_request',language:'fr',callback:()=>{captchaReady=true;refresh()},'expired-callback':()=>{captchaReady=false;refresh();turnstile.reset(widgetId)},'error-callback':()=>{captchaReady=false;statusEl.textContent='La vérification antirobot n’a pas abouti. Actualisez la page.';refresh()}});
+};
+if(/^https:\/\/script\.google\.com\/.*\/exec$/.test(ENDPOINT)){
+  form.action=ENDPOINT;
+  const s=document.createElement('script');s.src=ENDPOINT+'?mode=catalogue';s.onerror=()=>{statusEl.textContent='Bibliothèque indisponible. Merci de réessayer.'};document.head.appendChild(s);
+  setTimeout(()=>{if(!catalogueReady)statusEl.textContent='Bibliothèque indisponible. Merci de réessayer.'},15000);
+  const c=document.createElement('script');c.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=LPS_CAPTCHA&render=explicit';c.async=true;c.defer=true;c.onerror=()=>{statusEl.textContent='Vérification antirobot indisponible.'};document.head.appendChild(c);
+}else{statusEl.textContent='Version de préparation, non déployée.';options.replaceChildren();}
+form.addEventListener('submit',e=>{if(!catalogueReady||!captchaReady||submitted||!options.querySelector('input:checked')){e.preventDefault();statusEl.textContent='Sélectionnez un guide et effectuez la vérification.';return;}submitted=true;refresh();statusEl.textContent='Envoi de votre demande…';});
+window.addEventListener('pageshow',e=>{if(e.persisted){submitted=false;captchaReady=false;if(widgetId!==null&&window.turnstile)turnstile.reset(widgetId);refresh();}});
+</script></body></html>
