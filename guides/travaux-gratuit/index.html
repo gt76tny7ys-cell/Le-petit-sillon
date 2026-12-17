@@ -37,4 +37,4 @@ if(/^https:\/\/script\.google\.com\/.*\/exec$/.test(ENDPOINT)){
 }else{statusEl.textContent='Version de préparation, non déployée.';options.replaceChildren();}
 form.addEventListener('submit',e=>{if(!catalogueReady||!captchaReady||submitted||!options.querySelector('input:checked')){e.preventDefault();statusEl.textContent='Sélectionnez un guide et effectuez la vérification.';return;}submitted=true;refresh();statusEl.textContent='Envoi de votre demande…';});
 window.addEventListener('pageshow',e=>{if(e.persisted){submitted=false;captchaReady=false;if(widgetId!==null&&window.turnstile)turnstile.reset(widgetId);refresh();}});
-</script></body></html>
+</script><script defer src="/Le-petit-sillon/stats.js"></script></body></html>
